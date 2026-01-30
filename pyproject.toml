@@ -1,0 +1,28 @@
+[project]
+name = "ninja-extra-resolution"
+version = "0.1.0"
+description = "Testing Ninja Endpoint Resolution"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    # "django-ninja-extra==0.30.6",
+    "django-ninja-extra==0.30.8",
+    "django[argon2]>=5.2.0,<6",
+    "pytest",
+    "pytest-env",
+    "pytest-django"
+]
+
+# ---------------------------------------------------------------------------------------->
+[tool.pytest]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "ninja_extra_resolution.settings"
+pythonpath = [".", "src"]
+# required_plugins = "pytest-env"
+filterwarnings = [
+    # Many 3rd parties have DeprecationWarnings that we have no control over. Don't curren>
+    "ignore::DeprecationWarning"
+]
+
+# ---------------------------------------------------------------------------------------->

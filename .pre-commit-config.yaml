@@ -1,0 +1,245 @@
+# -------------------------------------------------------------------------------------------------------------------- #
+# Define the hook types that should be installed when running pre-commit install. By defining the defaults, there is no
+# need to manually install each hook type.
+default_install_hook_types: [commit-msg, pre-commit, pre-merge-commit, pre-push]
+
+# -------------------------------------------------------------------------------------------------------------------- #
+# Define the repositories and associated hooks that should be run against this project.
+repos:
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # These are your stand out-of-the-box hooks for pre-commit.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      # Prevent giant files from being committed. Defaults to 500kB. Change with this arg: ['--maxkb=123']
+      - id: check-added-large-files
+      # Simply check whether files parse as valid python.
+      - id: check-ast
+      # Require literal syntax when initializing empty or zero Python builtin types.
+      - id: check-builtin-literals
+      # Check for files with names that would conflict on a case-insensitive filesystem like MacOS HFS+ or Windows FAT.
+      - id: check-case-conflict
+      # Prevent imports coming before docstrings, which is common/easy mistake with future imports and docstrings.
+      - id: check-docstring-first
+      # Checks that non-binary executables have a proper shebang.
+      - id: check-executables-have-shebangs
+      # Attempts to load all json files to verify syntax.
+      - id: check-json
+      # Check for files that contain merge conflict strings.
+      - id: check-merge-conflict
+      # Checks for symlinks which do not point to anything.
+      - id: check-symlinks
+      # Attempts to load all TOML files to verify syntax.
+      - id: check-toml
+      # Ensures that links to vcs websites are permalinks.
+      - id: check-vcs-permalinks
+      # Attempts to load all xml files to verify syntax.
+      - id: check-xml
+      # Attempts to load all yaml files to verify syntax. The unsafe argument will force it to load extensions, which is
+      # fine for this template as it's only used for internal projects.
+      - id: check-yaml
+        args: [--unsafe]
+      # Check for debugger imports and py37+ breakpoint() calls in python source.
+      - id: debug-statements
+      # Makes sure files end in a newline, and only a newline.
+      - id: end-of-file-fixer
+      # Removes UTF-8 byte order marker.
+      - id: fix-byte-order-marker
+      # Forbids any submodules in the repository.
+      - id: forbid-submodules
+      # Replaces or checks mixed line ending.
+      - id: mixed-line-ending
+      # verifies that test files are named correctly. The default is .*_test\.py, however PyTest says that test files
+      # should start with test. Therefore, the pytest-test-first arg is added.
+      - id: name-tests-test
+        args: [--pytest-test-first]
+      # Checks that all your JSON files are pretty. "Pretty" here means that keys are sorted and indented. Autofix is
+      # enabled to correct any issues automatically.
+      - id: pretty-format-json
+        args: [--autofix]
+      # Sorts entries in requirements.txt and constraints.txt and removes incorrect entry for pkg-resources==0.0.0
+      - id: requirements-txt-fixer
+      # Trims trailing whitespace on the end of a line.
+      - id: trailing-whitespace
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # Check any commits follow Commitizen commit rules.
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.12.1
+    hooks:
+      - id: commitizen
+        stages: [commit-msg]
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # Ruff is an extremely fast Python linter and formatter, written in Rust. It is intended to replace Flake8, isort,
+  # pydocstyle, yesqa, eradicate, pyupgrade, autoflake, and black.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.14
+    hooks:
+      # Run the linter.
+      - id: ruff-check
+        args: [--fix]
+      # Run the formatter.
+      - id: ruff-format
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # This hook will validate a pre-commit hooks manifest file. Unlikely to be relevant to any project that this template
+  # is used by, however it doesn't place any extra load as only runs on .pre-commit-hooks.yaml files.
+  - repo: https://github.com/pre-commit/pre-commit
+    rev: v4.5.1
+    hooks:
+      - id: validate_manifest
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # Automatically upgrades syntax for newer versions of Python.
+  - repo: https://github.com/asottile/pyupgrade
+    rev: v3.21.2
+    hooks:
+      - id: pyupgrade
+        args: [--py37-plus]
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # Automatically adds trailing commas to Python calls and literals.
+  - repo: https://github.com/asottile/add-trailing-comma
+    rev: v4.0.0
+    hooks:
+      - id: add-trailing-comma
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # Format shell scripts
+  - repo: https://github.com/jumanjihouse/pre-commit-hooks
+    rev: 3.0.0
+    hooks:
+      - id: shfmt
+        args: [--indent 4 --simplify]
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # Bandit is a tool designed to find common security issues in Python code.
+  # The tests directory is excluded as Bandit will raise error B101 (assert_used) for any function that uses assert, and
+  # acknowledges this may be used legitimately with Pyhon tests.
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.9.3
+    hooks:
+      - id: bandit
+        exclude: "tests/.*|team_tools/.*/tests/.*|conftest.py"
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # Prettier is an opinionated code formatter. It enforces a consistent style by parsing your code and re-printing it
+  # with its own rules that take the maximum line length into account, wrapping code when necessary.
+  - repo: https://github.com/nigelm/mirrors-prettier
+    rev: v3.1.0
+    hooks:
+      - id: prettier
+        # CHANGELOG.md is excluded because this file is maintained by semantic-release, which chooses to use asterisks
+        # over hyphens for bullets. Whilst it would be ideal for this project to have consistent standards, there is no
+        # option to change semantic-release to use hyphens, therefore this makes the workflow very clunky.
+        exclude: ^(CHANGELOG.md)
+        # This hook appears to be in conflict with the pretty-format-json hook. Prettier likes to keep lists on one line
+        # whereas pretty-format-json has a different opinion. For this reason, we let pretty-format-json handle JSON.
+        # pretty-format-json      prettier
+        # "editor.rulers": [      "editor.rulers": [120, 110, 100],
+        #    120,
+        #    110,
+        #    100
+        # ],
+        # pretty-format-json is preferred over prettier as it also takes care of ordering, but prettier does not.
+        exclude_types: [html, json, markdown]
+        stages: [pre-commit]
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # Mdformat is an opinionated Markdown formatter that can be used to enforce a consistent style in Markdown files.
+  # Mdformat is a Unix-style command-line tool as well as a Python library.
+  - repo: https://github.com/executablebooks/mdformat
+    rev: 1.0.0 # Use the ref you want to point at
+    hooks:
+      - id: mdformat
+        args: ["--wrap", "100", "--number"]
+        exclude: ^CHANGELOG\.md
+        # Optionally add plugins
+        additional_dependencies:
+          - mdformat-ruff
+          - mdformat-mkdocs
+          - mdformat-gfm
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # A Node.js style checker and lint tool for Markdown/CommonMark files.
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.47.0
+    hooks:
+      - id: markdownlint
+        # args: ["--fix"]
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # djLint is a community built project to and add consistency to html templates, with support for Django and Jinja.
+  - repo: https://github.com/Riverside-Healthcare/djLint
+    rev: v1.36.4
+    hooks:
+      - id: djlint-django
+        args: ["--reformat"]
+        exclude: ^docs/
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # DjHTML is a pure-Python Django/Jinja template indenter without dependencies.
+  - repo: https://github.com/rtts/djhtml
+    rev: 3.0.10
+    hooks:
+      # - id: djhtml
+      # We use Prettier for CSS files, and djcss sometimes conflicts with this. However, it's still beneficial to use
+      # djcss for HTML/Django files that contain CSS.
+      - id: djcss
+        exclude_types: [css]
+      - id: djjs
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  - repo: https://github.com/adamchainz/django-upgrade
+    rev: 1.29.1
+    hooks:
+      - id: django-upgrade
+        args: [--target-version, "5.0"]
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  - repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
+    rev: v2.16.0
+    hooks:
+      - id: pretty-format-toml
+        args: [--autofix, --no-sort, --indent=4]
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # Trivy checks for dependency insecurity and for embedded secrets
+  - repo: https://github.com/mxab/pre-commit-trivy.git
+    rev: v0.10.0-rename
+    hooks:
+      - id: trivyfs-docker
+        args:
+          - --skip-dirs
+          - ./tests
+          - --skip-dirs
+          - ./.venv
+          - . # last arg indicates the path/file to scan
+        stages: [commit-msg]
+      - id: trivyconfig-docker
+        args:
+          - --skip-dirs
+          - ./tests
+          - --skip-dirs
+          - ./.venv
+          - . # last arg indicates the path/file to scan
+        stages: [commit-msg]
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # uv is the package management tool - this makes sure the lock file is up to date.
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    # uv version.
+    rev: 0.9.27
+    hooks:
+      - id: uv-lock
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+  # just is a program runner - ensure its control files are formatted
+  - repo: https://github.com/instrumentl/pre-commit-just
+    rev: v0.1
+    hooks:
+      - id: format-justfile
+
+  # ------------------------------------------------------------------------------------------------------------------ #
+# -------------------------------------------------------------------------------------------------------------------- #
